@@ -4,7 +4,7 @@ FROM node:20-slim
 # filter this app uses) — the npm "ffmpeg-static" package ships a minimal
 # build that's missing several of these, which is why editing was failing.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg fontconfig && \
+    apt-get install -y --no-install-recommends fontconfig && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

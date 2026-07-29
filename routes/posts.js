@@ -54,7 +54,7 @@ router.get("/creator-info", requireAuth, async (req, res) => {
   }
 });
 
-const { hasAnyEdit, renderEditedVideo, computeCoverTimestampMs } = require("../editor");
+const { computeCoverTimestampMs } = require("../editor");
 
 // Upload a video file, save its edit settings, and (if any real edit was made)
 // run it through ffmpeg once. If the user made no edits, the original file is
@@ -124,27 +124,8 @@ router.post("/upload", requireAuth, upload.single("video"), async (req, res) => 
   const postId = result.lastInsertRowid;
   const post = db.prepare("SELECT * FROM scheduled_posts WHERE id = ?").get(postId);
 
-  if (!hasAnyEdit(post)) {
-    // Nothing to render — the original upload is exactly what gets published.
-    db.prepare("UPDATE scheduled_posts SET edit_status = 'READY' WHERE id = ?").run(postId);
-    return res.json({ id: postId, edited: false });
-  }
-
-  try {
-    const outName = await renderEditedVideo(post, UPLOAD_DIR);
-    db.prepare("UPDATE scheduled_posts SET processed_path = ?, edit_status = 'READY' WHERE id = ?").run(
-      outName,
-      postId
-    );
-    res.json({ id: postId, edited: true });
-  } catch (err) {
-    console.error("ffmpeg render error:", err);
-    db.prepare("UPDATE scheduled_posts SET edit_status = 'EDIT_FAILED', edit_error = ? WHERE id = ?").run(
-      err.message,
-      postId
-    );
-    res.status(500).json({ id: postId, error: "Editing failed: " + err.message });
-  }
+  db.prepare("UPDATE scheduled_posts SET edit_status = 'READY' WHERE id = ?").run(postId);
+  res.json({ id: postId, edited: req.body.client_side_processed === "1" });
 });
 
 // List this user's posts (scheduled + published + failed)

@@ -337,6 +337,36 @@ document.getElementById("post-form")?.addEventListener("submit", async (e) => {
   formData.set("cover_timestamp_ms", editorState.coverMs ?? "");
 
   try {
+    const editSettings = {
+      trimStartMs: editorState.trimStartMs || 0,
+      trimEndMs: editorState.trimEndMs,
+      durationMs: editorState.durationMs,
+      speed: document.getElementById("speed-select")?.value || "1",
+      filterPreset: document.getElementById("filter-select")?.value || "NONE",
+      textContent: document.getElementById("text-content")?.value || "",
+      textPosition: document.getElementById("text-position")?.value || "BOTTOM",
+      textColor: document.getElementById("text-color")?.value || "#ffffff",
+      textSize: document.getElementById("text-size")?.value || "42",
+    };
+    const originalFile = document.getElementById("video-input").files[0];
+    const fileFieldName = document.getElementById("video-input").name;
+
+    btnLabel.textContent = "Processing video…";
+    const processedFile = await processVideoClientSide(originalFile, editSettings, (pct) => {
+      fill.style.width = pct + "%";
+      btnLabel.textContent = `Processing video… ${pct}%`;
+    });
+
+    if (processedFile !== originalFile) {
+      formData.set(fileFieldName, processedFile, "processed.mp4");
+      formData.set("client_side_processed", "1");
+    } else {
+      formData.set("client_side_processed", "0");
+    }
+
+    fill.style.width = "0%";
+    btnLabel.textContent = "Uploading…";
+
     const data = await uploadWithProgress(formData, (pct) => {
       fill.style.width = pct + "%";
       if (pct < 100) {
