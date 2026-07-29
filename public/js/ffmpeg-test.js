@@ -6,10 +6,11 @@ async function testFfmpegWasmLoads() {
   const { toBlobURL } = FFmpegUtil;
   const ffmpeg = new FFmpeg();
   ffmpeg.on("log", ({ message }) => console.log("[ffmpeg.wasm]", message));
-  const baseURL = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
+  const baseURL = "/vendor/ffmpeg-core";
   await ffmpeg.load({
     coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
     wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+    classWorkerURL: await toBlobURL("/vendor/ffmpeg/814.ffmpeg.js", "text/javascript"),
   });
   console.log("ffmpeg.wasm loaded successfully:", ffmpeg.loaded);
   return ffmpeg.loaded;

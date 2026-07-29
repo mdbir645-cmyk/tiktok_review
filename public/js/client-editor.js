@@ -22,10 +22,11 @@ async function processVideoClientSide(file, editSettings, onProgress) {
 
   ffmpeg.on("log", ({ message }) => console.log("[ffmpeg.wasm]", message));
 
-  const baseURL = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
+  const baseURL = "/vendor/ffmpeg-core";
   await ffmpeg.load({
     coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
     wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+    classWorkerURL: await toBlobURL("/vendor/ffmpeg/814.ffmpeg.js", "text/javascript"),
   });
 
   await ffmpeg.writeFile('input.mp4', await fetchFile(file));
